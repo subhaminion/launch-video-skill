@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:J;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:J;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:J;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:J;src:url(node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:M;src:url(node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2);font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;font-family:J,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.card{position:absolute;background:#fff;border-radius:28px;box-shadow:0 40px 90px rgba(40,20,110,.13),0 2px 8px rgba(20,10,60,.06)}
+.dcard{position:absolute;background:linear-gradient(180deg,#1A1A24,#121219);border:1px solid rgba(255,255,255,.09);border-radius:28px;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+.lbl{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.mono{font-family:M,monospace}
+.gt{background:linear-gradient(90deg,#7B61FF,#4F8BFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:17px;font-weight:600}
+.row{display:flex;align-items:center}
+</style></head>
+<body><div id="stage"></div>
+<script>
+const V='#7B61FF',V2='#A78BFA',B='#4F8BFF',INK='#0B0B12',MUT='#8A8AA0';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eo5=x=>1-Math.pow(1-x,5);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eob=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+// reveal style: fade+rise+unblur
+function rv(t,s,d=.55,dy=36,bl=14){const k=eo(pr(t,s,s+d));return `opacity:${k};transform:translateY(${(1-k)*dy}px);filter:blur(${(1-k)*bl}px);`}
+function words(text,t,s,st=.09,d=.55,cls=''){return text.split(' ').map((w,i)=>`<span class="${cls}" style="display:inline-block;margin-right:.26em;${rv(t,s+i*st,d)}">${w}</span>`).join('')}
+function typed(text,t,s,cps){const n=Math.floor(cl((t-s)*cps,0,text.length));return text.slice(0,n)}
+function caret(t,col='#fff'){return `<span style="display:inline-block;width:3px;height:1em;vertical-align:-.12em;margin-left:3px;background:${col};opacity:${Math.floor(t*2.2)%2?0:1}"></span>`}
+function wave(t,n,w,h,col,seed=0,amp=1){let s='';const bw=w/n*0.55;for(let i=0;i<n;i++){const v=.18+.82*Math.abs(Math.sin(i*.7+seed+t*5.3)*Math.sin(i*.23+t*2.1+seed*2))*amp;const bh=Math.max(4,v*h);s+=`<div style="position:absolute;left:${i*w/n}px;top:${(h-bh)/2}px;width:${bw}px;height:${bh}px;border-radius:${bw}px;background:${col}"></div>`}return `<div style="position:relative;width:${w}px;height:${h}px">${s}</div>`}
+const ic={
+mic:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,
+spark:(c,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z"/></svg>`,
+check:(c,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+up:(c,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+doc:(c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`,
+send:(c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>`,
+cursor:(s=46)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+};
+function orb(x,y,r,col,bl,op=1){return `<div class="abs" style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;border-radius:50%;background:radial-gradient(circle at 40% 40%,${col},transparent 70%);filter:blur(${bl}px);opacity:${op}"></div>`}
+function cam(t,dur,s0=1,s1=1.04,inner=''){const k=lerp(s0,s1,t/dur);return `<div class="abs" style="inset:0;transform:scale(${k});transform-origin:50% 50%">${inner}</div>`}
+
+/* ---------- SCENES ---------- */
+// S1 intro
+function s1(t,D){
+  const k=eo(pr(t,0,D));
+  let h=`<div class="abs" style="inset:0;background:#030305"></div>`;
+  h+=orb(lerp(120,260,k),lerp(80,170,k),lerp(260,300,k),'#7B61FF',30,.95);
+  h+=orb(lerp(1840,1660,k),lerp(1060,930,k),lerp(260,320,k),'#4F8BFF',30,.9);
+  h+=orb(lerp(1500,1420,k),lerp(-60,40,k),120,'#C4B5FD',40,.35*eo(pr(t,1,2.5)));
+  const a=eo(pr(t,.5,1.6));
+  h+=`<div class="c" style="font-size:70px;font-weight:500;color:#fff;letter-spacing:${lerp(.25,0,a)}em;opacity:${a};filter:blur(${(1-a)*16}px)">Introducing</div>`;
+  return h;
+}
+// S2 headline on white
+function s2(t,D){
+  let h=`<div class="abs" style="inset:0;background:#FAFAFC"></div>`;
+  const up=eio(pr(t,1.85,2.35));
+  let inner=`<div class="c" style="width:1700px;text-align:center;color:${INK};font-weight:600;letter-spacing:-.025em">
+   <div style="font-size:92px;transform:translateY(${-up*70}px);opacity:${1-up*.55}">${words('Walk out of every meeting',t,.15,.1)}</div>
+   <div style="font-size:92px;position:absolute;left:0;right:0;top:${110-up*70}px;">${words('with the follow-up',t,2.0,.1)}<span style="display:inline-block;${rv(t,2.45,.6)}"><span class="gt" style="font-weight:800">already done.</span></span></div>
+  </div>`;
+  return h+cam(t,D,1,1.035,inner);
+}
+// S3 product cards
+function s3(t,D){
+  let h=`<div class="abs" style="inset:0;background:#F6F5FB"></div>`;
+  h+=orb(960,1180,700,'rgba(123,97,255,.22)',60);
+  const tm=12*60+48+Math.floor(t);
+  const mm=String(Math.floor(tm/60)).padStart(2,'0'),ss=String(tm%60).padStart(2,'0');
+  const ck=eob(pr(t,0,.55));
+  let c=`<div class="card" style="left:660px;top:300px;width:600px;height:440px;padding:40px;opacity:${pr(t,0,.25)};transform:scale(${lerp(.86,1,ck)})">
+   <div class="row" style="justify-content:space-between"><div class="chip" style="background:#FFECEC;color:#E5484D"><span style="width:10px;height:10px;border-radius:50%;background:#E5484D;opacity:${.45+.55*Math.abs(Math.sin(t*3))}"></span>Recording</div><div class="mono" style="font-size:26px;color:${INK}">00:${mm}:${ss}</div></div>
+   <div style="margin-top:34px;font-size:34px;font-weight:700;color:${INK};letter-spacing:-.02em">Q4 planning · Acme Corp</div>
+   <div style="margin-top:8px;font-size:19px;color:${MUT}">Zoom · 4 participants</div>
+   <div style="margin-top:46px">${wave(t,44,520,110,V,1)}</div>
+  </div>`;
+  const tl=[['Priya','Let’s lock pricing before Friday.'],['Daniel','We’ll need the revised numbers by then.'],['Priya','I can walk you through the roadmap Monday.'],['Daniel','Great. And a security overview too?']];
+  const lk=eo(pr(t,.3,.9));
+  let tr=`<div class="card" style="left:${lerp(40,100,lk)}px;top:250px;width:500px;height:560px;padding:34px;opacity:${lk}"><div class="lbl" style="color:${MUT}">Live transcript</div>`;
+  tl.forEach((r,i)=>{tr+=`<div style="margin-top:26px;${rv(t,.7+i*.55,.45,16,6)}"><div style="font-size:16px;font-weight:700;color:${i%2?B:V}">${r[0]} <span class="mono" style="color:#B5B5C5;font-weight:500;margin-left:6px">12:${String(31+i*3).padStart(2,'0')}</span></div><div style="font-size:21px;color:${INK};margin-top:6px;line-height:1.35">${r[1]}</div></div>`});
+  tr+=`</div>`;
+  const rk=eo(pr(t,.55,1.15));
+  let sm=`<div class="card" style="left:${lerp(1420,1320,rk)}px;top:250px;width:500px;height:560px;padding:34px;opacity:${rk}"><div class="row" style="gap:10px">${ic.spark(V,22)}<div class="lbl" style="color:${V}">AI summary</div></div>`;
+  const bs=['Pricing to be finalised by Friday','Roadmap walkthrough set for Monday','Security overview requested by Acme','Next sync: early next week'];
+  bs.forEach((b,i)=>{sm+=`<div class="row" style="gap:14px;margin-top:30px;align-items:flex-start;${rv(t,1.3+i*.45,.45,16,6)}"><div style="width:10px;height:10px;border-radius:50%;background:${V};margin-top:10px;flex:none"></div><div style="font-size:22px;color:${INK};line-height:1.35;font-weight:500">${b}</div></div>`});
+  sm+=`</div>`;
+  return h+cam(t,D,1.06,1.0,tr+sm+c);
+}
+// S4 smarter / Ask AI / prompt
+const Q='What did we promise Acme on Tuesday’s call?';
+function promptBar(t,typeStart,pressAt,w=1000){
+  const txt=typed(Q,t,typeStart,24);const done=txt.length===Q.length;
+  const pk=pressAt?pr(t,pressAt,pressAt+.25):0;const sc=1-.12*Math.sin(pk*Math.PI);
+  return `<div class="row" style="width:${w}px;height:104px;border-radius:52px;background:#15151D;border:1px solid rgba(255,255,255,.12);padding:0 18px 0 34px;gap:20px;box-shadow:0 0 0 8px rgba(123,97,255,.07),0 30px 80px rgba(0,0,0,.6)">
+   ${ic.spark(V2,30)}<div style="flex:1;font-size:30px;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden">${txt||'<span style=color:#5D5D70>Ask anything about your notes…</span>'}${!done?caret(t):''}</div>
+   <div style="width:70px;height:70px;border-radius:50%;background:${done?'linear-gradient(135deg,#7B61FF,#4F8BFF)':'#2A2A36'};display:flex;align-items:center;justify-content:center;transform:scale(${sc})">${ic.up('#fff',30)}</div></div>`;
+}
+function s4(t,D){
+  let h=`<div class="abs" style="inset:0;background:#030305"></div>`;
+  if(t<2.69){
+    const a=eo(pr(t,0,.7));const sw=eo(pr(t,.05,1.1));
+    h+=`<svg class="abs" style="left:0;top:0;filter:blur(${lerp(10,3,a)}px)" width="1920" height="1080"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs>
+      <path d="M760 330 C 520 300, 380 470, 470 640 C 520 735, 610 760, 690 760" fill="none" stroke="url(#g)" stroke-width="34" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-sw}"/></svg>`;
+    h+=`<div class="c" style="font-size:250px;font-weight:700;color:#fff;letter-spacing:-.045em;transform:translate(-50%,-52%) scale(${lerp(1.18,1,a)+t*.012});filter:blur(${(1-a)*28}px);opacity:${a}">smarter</div>`;
+  } else if(t<4.94){
+    const u=t-2.69;const a=eo(pr(u,0,.5));
+    const ring=.5+.5*Math.sin(u*4);
+    h+=`<div class="c row" style="gap:46px;transform:translate(-50%,-50%) scale(${1+u*.015})">
+      <div style="font-size:84px;font-weight:600;color:#fff;letter-spacing:-.03em">${words('with Ask AI',u,0,.12)}</div>
+      <div style="width:170px;height:170px;border-radius:50%;border:2px solid rgba(167,139,250,${.25+.35*ring});box-shadow:0 0 ${40+40*ring}px rgba(123,97,255,.55),inset 0 0 40px rgba(123,97,255,.25);display:flex;align-items:center;justify-content:center;${rv(u,.35,.6,0,20)}transform:scale(${lerp(.6,1,eob(pr(u,.35,.9)))})">${ic.spark('#C4B5FD',78)}</div></div>`;
+  } else {
+    const u=t-4.94;const a=eo(pr(u,0,.5));
+    h+=orb(960,560,380,'rgba(123,97,255,.35)',80,a);
+    h+=`<div class="c" style="opacity:${a};transform:translate(-50%,-50%) scale(${lerp(.92,1,a)+u*.012})">${promptBar(u,.25,2.45)}</div>`;
+  }
+  return h;
+}
+// S5 sources + streaming answer
+const ANS=[['You committed to two things: revised ',0],['pricing by Friday',1],[' and a ',0],['Q4 roadmap walkthrough on Monday',2],['. Daniel also asked for a ',0],['security overview',3],[' — no owner yet.',0]];
+function s5(t,D){
+  let h=`<div class="abs" style="inset:0;background:#030305"></div>`;
+  if(t<3.05){
+    const sc=1+t*.02;
+    let g=`<div class="abs" style="left:460px;top:150px">${promptBar(9,0,0,1000)}</div>`;
+    const nodes=[[560,'Acme sync','Tue · 32 min'],[960,'Pricing call','Oct 28 · 18 min'],[1360,'Q4 roadmap.pdf','Uploaded doc']];
+    let svg=`<svg class="abs" style="left:0;top:0" width="1920" height="1080">`;
+    nodes.forEach((n,i)=>{const k=eo(pr(t,.25+i*.18,1.1+i*.18));const y2=lerp(254,560,k);
+      svg+=`<path d="M960 254 L960 330 L${n[0]} 330 L${n[0]} 560" fill="none" stroke="rgba(167,139,250,.55)" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-k}"/>`;
+      svg+=`<circle cx="${n[0]}" cy="560" r="${7*eob(pr(t,1+i*.18,1.4+i*.18))}" fill="${V2}"/>`;});
+    svg+=`</svg>`;
+    let lab='';nodes.forEach((n,i)=>{lab+=`<div class="abs" style="left:${n[0]-160}px;top:600px;width:320px;text-align:center;${rv(t,1.1+i*.18,.5,20,8)}"><div class="row" style="justify-content:center;gap:10px">${ic.doc('#C4B5FD',26)}<span style="font-size:30px;font-weight:600;color:#fff">${n[1]}</span></div><div style="font-size:20px;color:#8D8DA6;margin-top:8px">${n[2]}</div></div>`});
+    const sk=pr(t,.1,.5);
+    let st=`<div class="abs row" style="left:0;right:0;top:820px;justify-content:center;gap:12px;opacity:${sk}">${[0,1,2].map(i=>`<span style="width:10px;height:10px;border-radius:50%;background:${V2};opacity:${.3+.7*Math.abs(Math.sin(t*4-i*.6))}"></span>`).join('')}<span style="font-size:22px;color:#8D8DA6;margin-left:8px">Reading 3 notes</span></div>`;
+    h+=`<div class="abs" style="inset:0;transform:scale(${sc})">${svg+g+lab+st}</div>`;
+  } else {
+    const u=t-3.05;
+    const a=eo(pr(u,0,.5));
+    let full='';let shown=0;const total=ANS.reduce((s,x)=>s+x[0].length,0);const n=Math.floor(cl((u-.5)*48,0,total));
+    for(const [s,c] of ANS){const take=cl(n-shown,0,s.length);shown+=s.length;if(take<=0)break;const piece=s.slice(0,take);
+      if(c)full+=`<span style="color:#fff;font-weight:700;background:rgba(123,97,255,.18);border-radius:8px;padding:0 6px">${piece}</span>${take===s.length?`<sup class="mono" style="font-size:18px;color:#0B0B12;background:${V2};border-radius:6px;padding:1px 7px;margin-left:5px">${c}</sup>`:''}`;
+      else full+=piece;}
+    const fin=n>=total;
+    let srcs=['Acme sync','Pricing call','Q4 roadmap.pdf'].map((s,i)=>`<div class="chip" style="background:#1E1E2A;color:#C9C9DA;border:1px solid rgba(255,255,255,.08);${rv(u,3.6+i*.15,.4,12,6)}"><span class="mono" style="color:${V2}">${i+1}</span>${s}</div>`).join('');
+    let panel=`<div class="dcard" style="left:360px;top:${lerp(250,200,eo(pr(u,0,5.5)))}px;width:1200px;padding:54px 60px;opacity:${a}">
+      <div class="row" style="gap:12px">${ic.spark(V2,26)}<span class="lbl" style="color:${V2}">Ask AI</span></div>
+      <div style="font-size:26px;color:#8D8DA6;margin-top:22px">${Q}</div>
+      <div style="font-size:42px;line-height:1.5;color:#D6D6E4;font-weight:500;margin-top:28px;letter-spacing:-.01em;min-height:260px">${full}${!fin?caret(u,V2):''}</div>
+      <div class="row" style="gap:14px;margin-top:26px">${srcs}</div></div>`;
+    h+=orb(960,1100,600,'rgba(123,97,255,.28)',80)+panel;
+  }
+  return h;
+}
+// S6 action items + follow-up email
+function s6(t,D){
+  let h=`<div class="abs" style="inset:0;background:#F6F5FB"></div>`+orb(1500,-100,600,'rgba(79,139,255,.18)',70)+orb(300,1150,600,'rgba(123,97,255,.2)',70);
+  const items=[['Send revised pricing to Acme','DM','Fri'],['Walk Acme through Q4 roadmap','PS','Mon'],['Prepare security overview','—','Unassigned']];
+  const lk=eo(pr(t,0,.5));
+  let L=`<div class="card" style="left:${lerp(80,130,lk)}px;top:230px;width:760px;height:620px;padding:46px;opacity:${lk}">
+    <div class="row" style="justify-content:space-between"><div style="font-size:34px;font-weight:700;color:${INK};letter-spacing:-.02em">Action items</div><div class="chip" style="background:#F0EDFF;color:${V}">${ic.spark(V,18)}Auto-extracted</div></div>`;
+  items.forEach((it,i)=>{const ck=pr(t,1.2+i*.55,1.5+i*.55);const on=ck>0;
+    L+=`<div class="row" style="gap:22px;margin-top:${i?26:44}px;padding:24px 26px;border-radius:20px;background:#F8F7FC;${rv(t,.3+i*.15,.45,20,6)}">
+      <div style="width:38px;height:38px;border-radius:12px;flex:none;border:2px solid ${on?V:'#D3D0E2'};background:${on?V:'#fff'};display:flex;align-items:center;justify-content:center;transform:scale(${1+.18*Math.sin(ck*Math.PI)})">${on?ic.check('#fff',22):''}</div>
+      <div style="flex:1;font-size:25px;font-weight:600;color:${INK};${on?'opacity:.55':''}">${it[0]}</div>
+      <div style="width:42px;height:42px;border-radius:50%;background:${i==2?'#EEE':i?'#DDE8FF':'#E7E1FF'};color:${i?B:V};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center">${it[1]}</div>
+      <div class="chip" style="background:${i==2?'#FFF2E5':'#EEF3FF'};color:${i==2?'#D9822B':B};font-size:16px">${it[2]}</div></div>`});
+  L+=`</div>`;
+  const rk=eo(pr(t,.35,.9));
+  const body='Hi Daniel — thanks for the time today. Recap: revised pricing lands Friday, and Priya will walk you through the Q4 roadmap on Monday. We’ll follow up separately on the security overview.';
+  const sent=t>5.35;const pk=pr(t,5.1,5.35);
+  let R=`<div class="card" style="left:${lerp(1120,1000,rk)}px;top:200px;width:820px;height:680px;padding:46px;opacity:${rk}">
+    <div class="row" style="gap:12px">${ic.spark(V,22)}<div class="lbl" style="color:${V}">Follow-up draft</div></div>
+    <div style="margin-top:30px;font-size:21px;color:${MUT};border-bottom:1px solid #EEECF5;padding-bottom:16px">To <span style="color:${INK};font-weight:600;margin-left:12px">daniel@acme.com</span></div>
+    <div style="margin-top:16px;font-size:21px;color:${MUT};border-bottom:1px solid #EEECF5;padding-bottom:16px">Subject <span style="color:${INK};font-weight:600;margin-left:12px">Recap & next steps — Q4 planning</span></div>
+    <div style="margin-top:26px;font-size:25px;line-height:1.55;color:#2A2A38;height:230px">${typed(body,t,1.0,58)}${t<4.4?caret(t,V):''}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:20px"><div class="row" style="gap:12px;padding:20px 40px;border-radius:999px;background:${sent?'#1FA971':'linear-gradient(135deg,#7B61FF,#4F8BFF)'};color:#fff;font-size:24px;font-weight:700;transform:scale(${1-.08*Math.sin(pk*Math.PI)});box-shadow:0 14px 30px rgba(123,97,255,.35)">${sent?ic.check('#fff',24)+'Sent':ic.send('#fff',22)+'Send'}</div></div></div>`;
+  let cur='';if(t>4.3&&t<6.2){const k=eio(pr(t,4.3,5.05));cur=`<div class="abs" style="left:${lerp(1500,1690,k)}px;top:${lerp(980,800,k)}px;transform:scale(${t>5.1&&t<5.35?.88:1})">${ic.cursor()}</div>`}
+  return h+cam(t,D,1.0,1.04,L+R+cur);
+}
+// S7 gradient statement
+function s7(t,D){
+  let h=`<div class="abs" style="inset:0;background:linear-gradient(120deg,#5B3DF5,#7B61FF 45%,#4F8BFF)"></div>`;
+  h+=orb(400+t*60,300,500,'rgba(255,255,255,.25)',90)+orb(1500-t*50,800,520,'rgba(196,181,253,.5)',90);
+  h+=`<div class="c" style="text-align:center;color:#fff;transform:translate(-50%,-50%) scale(${1+t*.02})"><div style="font-size:52px;font-weight:500;opacity:.7">${words('Great at meetings.',t,.1,.1)}</div><div style="font-size:104px;font-weight:700;letter-spacing:-.035em;margin-top:6px;white-space:nowrap">${words('Good at everything else.',t,.75,.12)}</div></div>`;
+  return h;
+}
+// S8 study tools
+function s8(t,D){
+  let h=`<div class="abs" style="inset:0;background:#07070B;background-image:radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.5px);background-size:44px 44px"></div>`;
+  if(t<3.7){
+    h+=orb(600,540,520,'rgba(123,97,255,.25)',80);
+    const fl=eio(pr(t,1.0,1.6));const ang=fl*180;
+    const front=ang<90;
+    const ck=eo(pr(t,0,.5));
+    let card=`<div class="abs" style="left:${lerp(180,240,ck)}px;top:250px;width:720px;height:500px;perspective:1800px;opacity:${ck}"><div style="position:absolute;inset:0;transform:rotateY(${ang}deg);">
+      <div class="dcard" style="inset:0;padding:50px;${front?'':'transform:rotateY(180deg)'};display:flex;flex-direction:column;justify-content:space-between">
+        <div class="row" style="justify-content:space-between"><span class="lbl" style="color:${V2}">${front?'Flashcard · 4 of 24':'Answer'}</span><span style="font-size:18px;color:#6E6E85">Cell Biology · Lecture 7</span></div>
+        <div style="font-size:${front?52:64}px;font-weight:${front?600:700};color:#fff;line-height:1.2;letter-spacing:-.02em">${front?'Where does the Krebs cycle take place?':'<span class=gt style="background:linear-gradient(90deg,#C4B5FD,#7DB0FF);-webkit-background-clip:text">The mitochondrial matrix</span>'}</div>
+        <div style="font-size:20px;color:#6E6E85">${front?'Tap to flip':'Got it · Review again'}</div></div></div></div>`;
+    const qk=eo(pr(t,.35,.85));
+    const opts=['Cytoplasm','Mitochondrial matrix','Nucleus','Ribosome'];const pick=t>2.6;
+    let quiz=`<div class="dcard" style="left:${lerp(1100,1040,qk)}px;top:230px;width:700px;height:540px;padding:46px;opacity:${qk}"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:${V2}">Quiz</span><span class="mono" style="font-size:18px;color:#6E6E85">Q2 / 10</span></div>
+      <div style="font-size:32px;color:#fff;font-weight:600;margin-top:24px;line-height:1.3">Which organelle hosts the citric acid cycle?</div>`;
+    opts.forEach((o,i)=>{const ok=pick&&i==1;quiz+=`<div class="row" style="justify-content:space-between;margin-top:16px;padding:20px 26px;border-radius:18px;font-size:24px;font-weight:600;color:${ok?'#fff':'#C9C9DA'};background:${ok?'rgba(31,169,113,.25)':'#1C1C27'};border:1.5px solid ${ok?'#1FA971':'rgba(255,255,255,.06)'};${rv(t,.7+i*.12,.4,14,4)}">${o}${ok?`<span style="width:34px;height:34px;border-radius:50%;background:#1FA971;display:flex;align-items:center;justify-content:center">${ic.check('#fff',20)}</span>`:''}</div>`});
+    quiz+=`</div>`;
+    h+=cam(t,3.7,1.04,1,card+quiz);
+  } else {
+    const u=t-3.7;
+    h+=orb(960,540,520,'rgba(123,97,255,.25)',80);
+    const ctr=[960,540];
+    const br=[['Pricing',560,300,['Revised by Fri','Tiered model']],['Roadmap',1360,300,['Monday walkthrough','Q4 milestones']],['Security',560,790,['Overview requested']],['Next steps',1360,790,['Sync next week']]];
+    let svg=`<svg class="abs" style="left:0;top:0" width="1920" height="1080">`;let lab='';
+    br.forEach((b,i)=>{const k=eo(pr(u,.25+i*.15,.9+i*.15));
+      svg+=`<path d="M${ctr[0]} ${ctr[1]} C ${(ctr[0]+b[1])/2} ${ctr[1]}, ${(ctr[0]+b[1])/2} ${b[2]}, ${b[1]} ${b[2]}" fill="none" stroke="url(#mg)" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-k}"/>`;
+      lab+=`<div class="abs chip" style="left:${b[1]}px;top:${b[2]}px;transform:translate(-50%,-50%) scale(${lerp(.6,1,eob(pr(u,.8+i*.15,1.2+i*.15)))});opacity:${pr(u,.8+i*.15,1+i*.15)};background:#1C1C27;border:1.5px solid rgba(167,139,250,.5);color:#fff;font-size:28px;padding:16px 30px">${b[0]}</div>`;
+      b[3].forEach((s,j)=>{const dx=b[1]<960?-1:1;const x2=b[1]+dx*300,y2=b[2]+(j-(b[3].length-1)/2)*90+(b[3].length==1?0:0);const kk=eo(pr(u,1.3+i*.15+j*.1,1.8+i*.15+j*.1));
+        svg+=`<path d="M${b[1]+dx*95} ${b[2]} C ${b[1]+dx*180} ${b[2]}, ${b[1]+dx*180} ${y2}, ${x2-dx*110} ${y2}" fill="none" stroke="rgba(167,139,250,.35)" stroke-width="2.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-kk}"/>`;
+        lab+=`<div class="abs" style="left:${x2}px;top:${y2}px;transform:translate(-50%,-50%);opacity:${pr(u,1.7+i*.15+j*.1,1.95+i*.15+j*.1)};font-size:22px;color:#B9B9CF;white-space:nowrap">${s}</div>`});});
+    svg+=`<defs><linearGradient id="mg"><stop offset="0" stop-color="#7B61FF"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient></defs></svg>`;
+    const ck=eob(pr(u,0,.5));
+    lab+=`<div class="abs" style="left:960px;top:540px;transform:translate(-50%,-50%) scale(${ck});padding:26px 46px;border-radius:999px;background:linear-gradient(135deg,#7B61FF,#4F8BFF);color:#fff;font-size:36px;font-weight:700;box-shadow:0 0 80px rgba(123,97,255,.6)">Q4 planning</div>`;
+    lab+=`<div class="abs" style="left:0;right:0;top:80px;text-align:center;${rv(u,.2,.5,16,8)}"><span class="lbl" style="color:${V2};font-size:20px">Mind maps · Flashcards · Quizzes</span></div>`;
+    h+=cam(u,3.7,1.06,1.0,svg+lab);
+  }
+  return h;
+}
+// S9 meeting bots
+function s9(t,D){
+  let h=`<div class="abs" style="inset:0;background:#FAFAFC"></div>`;
+  const lk=eo(pr(t,0,.6));
+  let svg=`<svg class="abs" style="left:0;top:0" width="1920" height="1080"><g stroke="${V}" stroke-width="2" fill="none" opacity=".7">
+    <path d="M0 540 L${lerp(0,560,lk)} 540"/><path d="M1920 540 L${lerp(1920,1360,lk)} 540"/>
+    <path d="M960 0 L960 ${lerp(0,330,lk)}"/><path d="M960 1080 L960 ${lerp(1080,750,lk)}"/></g>
+    <g fill="${V}">${[[560,540],[1360,540],[960,330],[960,750]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${8*eob(pr(t,.5,.8))}"/>`).join('')}</g></svg>`;
+  const nm=[['Zoom',960,245],['Google Meet',380,540],['Microsoft Teams',1560,540],['In person',960,835]];
+  let lab=nm.map((n,i)=>`<div class="abs chip" style="left:${n[1]}px;top:${n[2]}px;transform:translate(-50%,-50%);background:#fff;border:1px solid #E6E3F2;box-shadow:0 12px 30px rgba(40,20,110,.08);font-size:26px;padding:16px 30px;color:${INK};${rv(t,.7+i*.15,.45,0,8)}">${n[0]}</div>`).join('');
+  lab+=`<div class="c" style="text-align:center;font-size:68px;font-weight:600;color:${INK};letter-spacing:-.03em;white-space:nowrap">${words('Joins every call',t,.2,.1)}</div>`;
+  return h+cam(t,D,1,1.05,svg+lab);
+}
+// S10 record button
+function s10(t,D){
+  let h=`<div class="abs" style="inset:0;background:radial-gradient(ellipse at 70% 120%,rgba(123,97,255,.35),transparent 60%),radial-gradient(ellipse at 10% -20%,rgba(79,139,255,.2),transparent 55%),#FAFAFC"></div>`;
+  const a=eob(pr(t,0,.55));const press=pr(t,2.2,2.45);const rec=t>2.4;
+  const sc=lerp(.8,1,a)*(1-.07*Math.sin(press*Math.PI));
+  let rip='';if(rec){for(let i=0;i<3;i++){const k=pr(t,2.4+i*.35,3.6+i*.35);if(k>0&&k<1)rip+=`<div class="c" style="width:${600+k*700}px;height:${170+k*700*.4}px;border-radius:999px;border:3px solid rgba(123,97,255,${.5*(1-k)})"></div>`}}
+  const tm=Math.max(0,Math.floor((t-2.4)));
+  h+=rip+`<div class="c row" style="justify-content:center;gap:26px;width:600px;height:170px;border-radius:999px;background:linear-gradient(135deg,#8B73FF,#6A4DF5 50%,#4F8BFF);box-shadow:0 30px 80px rgba(123,97,255,.45),inset 0 2px 0 rgba(255,255,255,.35);opacity:${pr(t,0,.25)};filter:blur(${(1-pr(t,0,.4))*14}px);transform:translate(-50%,-50%) scale(${sc})">
+   ${rec?`<span style="width:22px;height:22px;border-radius:50%;background:#fff;opacity:${.5+.5*Math.abs(Math.sin(t*3))}"></span><span class="mono" style="color:#fff;font-size:48px">00:0${tm}</span>${wave(t,14,150,60,'rgba(255,255,255,.9)',3)}`:`${ic.mic('#fff',58)}<span style="color:#fff;font-size:64px;font-weight:700;letter-spacing:-.02em">Record</span>`}</div>`;
+  if(t>.9&&t<3.6){const k=eio(pr(t,.9,2.1));h+=`<div class="abs" style="left:${lerp(1450,1010,k)}px;top:${lerp(900,560,k)}px;transform:scale(${t>2.2&&t<2.45?.85:1});opacity:${1-pr(t,3.2,3.6)}">${ic.cursor(56)}</div>`}
+  return h;
+}
+// S11 devices
+function phone(t){
+  const notes=[['Acme sync','Meeting · 32 min',V],['Design review','Meeting · 45 min',B],['Cell Biology · Lecture 7','Lecture · 52 min','#1FA971'],['Pricing idea','Voice memo · 2 min','#D9822B'],['Hiring sync','Meeting · 25 min',V]];
+  const n1=Math.round(lerp(0,14,eo(pr(t,.6,2)))),n2=Math.round(lerp(0,38,eo(pr(t,.6,2.2))));
+  let s=`<div style="position:absolute;inset:14px;border-radius:58px;background:#0B0B12;overflow:hidden;padding:26px 30px">
+   <div class="row" style="justify-content:space-between;color:#fff;font-size:20px;font-weight:600;padding:0 14px"><span>9:41</span><span style="width:120px;height:34px;border-radius:20px;background:#000;position:absolute;left:50%;top:18px;transform:translateX(-50%)"></span><span style="font-size:16px">●●● ▮</span></div>
+   <div style="margin-top:40px;font-size:38px;font-weight:700;color:#fff;letter-spacing:-.02em">Notes</div>
+   <div class="row" style="gap:10px;margin-top:20px">${['All','Meetings','Lectures','Ideas'].map((c,i)=>`<span class="chip" style="font-size:15px;padding:7px 14px;background:${i?'#1C1C27':V};color:${i?'#A0A0B8':'#fff'}">${c}</span>`).join('')}</div>
+   <div class="row" style="gap:12px;margin-top:22px">
+     <div style="flex:1;border-radius:22px;background:#1A1A24;padding:18px"><div style="font-size:14px;color:#8D8DA6">This week</div><div style="font-size:40px;font-weight:700;color:#fff">${n1}</div><div style="font-size:14px;color:#8D8DA6">meetings</div></div>
+     <div style="flex:1;border-radius:22px;background:linear-gradient(135deg,#7B61FF,#4F8BFF);padding:18px"><div style="font-size:14px;color:rgba(255,255,255,.8)">Done for you</div><div style="font-size:40px;font-weight:700;color:#fff">${n2}</div><div style="font-size:14px;color:rgba(255,255,255,.8)">action items</div></div></div>`;
+  notes.forEach((n,i)=>{s+=`<div class="row" style="gap:14px;margin-top:14px;padding:16px;border-radius:20px;background:#15151D;${rv(t,.5+i*.12,.45,24,4)}"><div style="width:44px;height:44px;border-radius:14px;background:${n[2]}33;display:flex;align-items:center;justify-content:center">${ic.mic(n[2],22)}</div><div><div style="font-size:18px;font-weight:600;color:#fff">${n[0]}</div><div style="font-size:14px;color:#8D8DA6;margin-top:3px">${n[1]}</div></div></div>`});
+  s+=`</div>`;
+  return `<div style="position:absolute;inset:0;border-radius:72px;background:linear-gradient(145deg,#3A3A44,#16161C);box-shadow:0 60px 120px rgba(40,20,110,.35)">${s}</div>`;
+}
+function s11(t,D){
+  let h=`<div class="abs" style="inset:0;background:linear-gradient(180deg,#FAFAFC 40%,#E9E4FF)"></div>`+orb(960,1250,800,'rgba(123,97,255,.4)',80);
+  const pk=eo5(pr(t,0,.9));const z=eio(pr(t,3.9,4.9));
+  const phoneX=lerp(960,960,z),sc=lerp(1,.74,z);
+  let inner=`<div class="abs" style="left:${phoneX-230}px;top:${lerp(1100,90,pk)}px;width:460px;height:940px;transform:scale(${sc});transform-origin:50% 40%">${phone(t)}</div>`;
+  // iPad + watch
+  const ia=eo(pr(t,4.3,5.1)),wa=eo(pr(t,4.5,5.3));
+  inner=`<div class="abs" style="left:${lerp(-500,170,ia)}px;top:250px;width:760px;height:560px;border-radius:44px;background:linear-gradient(145deg,#3A3A44,#16161C);opacity:${ia};box-shadow:0 40px 100px rgba(40,20,110,.3)"><div style="position:absolute;inset:14px;border-radius:32px;background:#0B0B12;padding:36px">
+    <div style="font-size:30px;font-weight:700;color:#fff">Acme sync</div><div style="font-size:16px;color:#8D8DA6;margin-top:6px">Summary · Action items · Transcript</div>
+    ${['Pricing to be finalised by Friday','Roadmap walkthrough Monday','Security overview requested'].map(b=>`<div class="row" style="gap:12px;margin-top:22px"><span style="width:9px;height:9px;border-radius:50%;background:${V2}"></span><span style="font-size:20px;color:#D6D6E4">${b}</span></div>`).join('')}
+    <div style="margin-top:30px">${wave(t,40,640,70,'rgba(167,139,250,.6)',2,.7)}</div></div></div>`+
+   `<div class="abs" style="left:${lerp(2000,1310,wa)}px;top:360px;width:300px;height:360px;border-radius:84px;background:linear-gradient(145deg,#3A3A44,#16161C);opacity:${wa};box-shadow:0 40px 100px rgba(40,20,110,.3)"><div style="position:absolute;inset:14px;border-radius:70px;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+    <div class="mono" style="color:#fff;font-size:40px">00:4${Math.floor(t)%10}</div>
+    <div style="width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#7B61FF,#4F8BFF);display:flex;align-items:center;justify-content:center">${ic.mic('#fff',50)}</div>
+    ${wave(t,12,150,30,'#A78BFA',4)}</div></div>`+inner;
+  inner+=`<div class="abs" style="left:0;right:0;top:955px;text-align:center;font-size:44px;font-weight:600;color:${INK};letter-spacing:-.02em">${words('iPhone · iPad · Apple Watch',t,5.0,.12)}</div>`;
+  return h+cam(t,D,1,1.03,inner);
+}
+// S12 stripes statement
+function s12(t,D){
+  const off=t*40;
+  let h=`<div class="abs" style="inset:0;background:linear-gradient(180deg,#8B73FF,#5B3DF5 55%,#3E6BF0)"></div>
+   <div class="abs" style="inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) ${0+off%120}px,rgba(255,255,255,0) ${50+off%120}px,rgba(0,0,40,.18) ${118+off%120}px,rgba(255,255,255,.16) ${120+off%120}px)"></div>`;
+  h+=`<div class="c" style="text-align:center;color:#fff;font-size:100px;font-weight:700;letter-spacing:-.035em;white-space:nowrap;transform:translate(-50%,-50%) scale(${1+t*.015})">${words('The follow-up,',t,.15,.12)}<br>${words('already done.',t,.7,.14)}</div>`;
+  return h;
+}
+// S13 end card
+function s13(t,D){
+  let h=`<div class="abs" style="inset:0;background:#030305"></div>`;
+  h+=orb(960,540,420,'rgba(123,97,255,.35)',90,eo(pr(t,0,1)));
+  const a=eo(pr(t,.05,.8));
+  h+=`<div class="c" style="text-align:center;transform:translate(-50%,-58%) scale(${lerp(1.1,1,a)})"><div style="font-size:150px;font-weight:800;color:#fff;letter-spacing:-.05em;opacity:${a};filter:blur(${(1-a)*24}px)">Loominote</div>
+    <div style="font-size:30px;color:#A9A9C0;margin-top:14px;${rv(t,.9,.6,14,8)}">AI meeting notetaker for Apple devices</div>
+    <div class="row" style="justify-content:center;margin-top:46px;${rv(t,1.3,.6,14,8)}"><div class="chip" style="font-size:24px;padding:16px 34px;background:#fff;color:${INK}">Download on the App Store</div></div></div>`;
+  h+=`<div class="abs" style="inset:0;background:#000;opacity:${pr(t,D-.6,D)}"></div>`;
+  return h;
+}
+const SCENES=[[0,3.97,s1],[3.97,8.48,s2],[8.48,12.52,s3],[12.52,20.41,s4],[20.41,28.96,s5],[28.96,35.25,s6],[35.25,38.02,s7],[38.02,45.42,s8],[45.42,49.70,s9],[49.70,54.22,s10],[54.22,61.82,s11],[61.82,66.78,s12],[66.78,70.63,s13]];
+window.SCENES=SCENES.map(s=>[s[0],s[1]]);
+window.draw=(i,t)=>{const s=SCENES[i];document.getElementById('stage').innerHTML=s[2](t,s[1]-s[0]);};
+</script></body></html>

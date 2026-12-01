@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Licensed music — do NOT redistribute the raw file.
+# Pixabay forbids standalone re-sharing of the track. It is fine baked into
+# a rendered video (that's why the scored .mp4 ships), but the source file stays local.
+music/
+*.m4a
+
+# Node / render byproducts
+node_modules/
+out/
+stills/
+*.log
