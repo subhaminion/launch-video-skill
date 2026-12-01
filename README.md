@@ -141,11 +141,11 @@ A few of the rules that make the output read as *designed*, not generated:
 
 <br/>
 
-## A note on the music 🎵
+## License
 
-The demo track is *Action Sport Upbeat* by **BeryPurc** (Pixabay), used under the Pixabay Content License — free to use in your own videos; credit appreciated.
+The code, skill, scripts and templates are **MIT** — see [LICENSE](LICENSE).
 
-**It's baked into the rendered film, but the raw file is intentionally kept out of this repo** (`.gitignore`), because Pixabay forbids re-sharing the standalone track. Bring your own track for your own films.
+The Loominote film, its brand and the music inside it are **excluded**: watch and study them freely, but don't republish them or pass them off as your own. The track — *Action Sport Upbeat* by **BeryPurc** (Pixabay) — ships only baked into the film; the raw file is kept out of this repo per Pixabay's license. Full details are in [LICENSE](LICENSE).
 
 <br/>
 
