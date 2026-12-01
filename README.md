@@ -15,12 +15,12 @@ Rendered frame-by-frame from HTML, so every scene is deterministic and editable 
 
 <br/>
 
-<!-- Playable, right on the repo page — click to play with sound 🔊 -->
-<video src="https://github.com/subhaminion/launch-video-skill/raw/main/loominote-film/Loominote_launch.mp4" poster="https://github.com/subhaminion/launch-video-skill/raw/main/assets/preview-poster.jpg" controls muted loop width="760"></video>
+<!-- Click the poster → GitHub opens the mp4 in its player, with sound 🔊 -->
+<a href="loominote-film/Loominote_launch.mp4"><img src="assets/preview-poster.jpg" width="760" alt="▶ Play the Loominote launch film — The follow-up, already done."/></a>
 
-<sub>▶ The full 70-second Loominote launch film. Click to play with sound. Music: *Action Sport Upbeat* by BeryPurc (Pixabay).</sub>
+### ▶ [Play the full 70-second film — with sound](loominote-film/Loominote_launch.mp4)
 
-<sub>Video not loading? [Watch it here →](loominote-film/Loominote_launch.mp4)</sub>
+<sub>Click the frame or the link above — it opens in GitHub's video player. Music: *Action Sport Upbeat* by BeryPurc (Pixabay).</sub>
 
 </div>
 
