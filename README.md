@@ -15,14 +15,12 @@ Rendered frame-by-frame from HTML, so every scene is deterministic and editable 
 
 <br/>
 
-<!-- Inline autoplay preview (no sound) -->
-![Launch Video preview — a fast flythrough of the Loominote launch film](assets/preview.gif)
+<!-- Playable, right on the repo page — click to play with sound 🔊 -->
+<video src="https://github.com/subhaminion/launch-video-skill/raw/main/loominote-film/Loominote_launch.mp4" poster="https://github.com/subhaminion/launch-video-skill/raw/main/assets/preview-poster.jpg" controls muted loop width="760"></video>
 
-<br/>
+<sub>▶ The full 70-second Loominote launch film. Click to play with sound. Music: *Action Sport Upbeat* by BeryPurc (Pixabay).</sub>
 
-### 🔊 [▶ Watch the full 70-second cut — with music](loominote-film/Loominote_launch.mp4)
-
-<sub>Click to play with sound in GitHub's viewer. Music: *Action Sport Upbeat* by BeryPurc (Pixabay).</sub>
+<sub>Video not loading? [Watch it here →](loominote-film/Loominote_launch.mp4)</sub>
 
 </div>
 
@@ -42,15 +40,7 @@ No video editor. No After Effects. No stock templates. Every frame is **HTML dra
 
 ## See it in action
 
-<div align="center">
-
-[<img src="assets/preview-poster.jpg" width="720" alt="The follow-up, already done. — Loominote launch film"/>](loominote-film/Loominote_launch.mp4)
-
-**[▶ Play the full film with sound →](loominote-film/Loominote_launch.mp4)**
-
-</div>
-
-The complete Loominote film lives in [`loominote-film/`](loominote-film/) — the scored cut, the silent cut, and its full source (`film.html` + `render.py`). It's the reference build: 70 seconds, 13 scenes, all the motion patterns in one place.
+The film playing above lives in [`loominote-film/`](loominote-film/) — the scored cut, the silent cut, and its full source (`film.html` + `render.py`). It's the reference build: 70 seconds, 13 scenes, all the motion patterns in one place. Prefer no music? Grab [`Loominote_launch_silent.mp4`](loominote-film/Loominote_launch_silent.mp4).
 
 <br/>
 
